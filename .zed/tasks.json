@@ -1,10 +1,10 @@
 [
   {
     "label": "Build & Run",
-    "command": "cmake --build build; if ($LASTEXITCODE -eq 0) { Write-Host '[OK]: Build succeeded! Launching app...' -ForegroundColor Green; .\\build\\sdl_starter.exe } else { Write-Host \"`n[ERROR] Build failed with code $LASTEXITCODE`n\" -ForegroundColor Red }",
-    "use_new_terminal": true,
+    "command": "cmake --build build; if ($LASTEXITCODE -eq 0) { Write-Host '[OK] Build succeeded!' -ForegroundColor Green; .\\build\\sdl_starter.exe; exit $LASTEXITCODE } else { Write-Host '[ERROR] Build failed!' -ForegroundColor Red; exit 1 }",
+    "use_new_terminal": false,
     "allow_concurrent_runs": false,
     "reveal": "always",
-    "hide": "never"
+    "hide": "on_success"
   }
 ]
