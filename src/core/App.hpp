@@ -44,11 +44,10 @@ struct App
 };
 
 bool InitApp(App &app, const char *title, int width, int height);
-void UpdateTimer(App &app);
 void ProcessEvents(App &app);
 void RenderDebugOverlay(App &app);
 void RenderFrame(App &app);
 void ShutdownApp(App &app);
 void BeginFrame(App &app);
 void EndFrame(App &app);
-void CapFrameRate(App &app, float targetFps);
+void SetFps(App app, int target);

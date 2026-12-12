@@ -31,35 +31,7 @@ bool InitApp(App &app, const char *title, int width, int height)
 
     ImGui_ImplSDL3_InitForSDLRenderer(app.window, app.renderer);
     ImGui_ImplSDLRenderer3_Init(app.renderer);
-
-    // ... остальная инициализация ...
     return true;
-}
-
-void UpdateTimer(App &app)
-{
-    Timer &t = app.timer;
-    Uint64 now = SDL_GetPerformanceCounter();
-
-    t.deltaTime = static_cast<float>(now - t.lastCounter) / static_cast<float>(t.frequency);
-    t.lastCounter = now;
-
-    // Защита от скачков deltaTime при перетаскивании окна
-    if (t.deltaTime > 0.1f)
-    {
-        t.deltaTime = 0.1f;
-    }
-
-    // Усредняем показатели каждые 0.25 секунды для читаемости
-    t.accumTime += t.deltaTime;
-    t.frameCount++;
-    if (t.accumTime >= 0.25f)
-    {
-        t.fps = static_cast<float>(t.frameCount) / t.accumTime;
-        t.frameTimeMs = (t.accumTime / static_cast<float>(t.frameCount)) * 1000.0f;
-        t.accumTime = 0.0f;
-        t.frameCount = 0;
-    }
 }
 
 void ProcessEvents(App &app)
@@ -125,26 +97,25 @@ void RenderFrame(App &app)
 {
     SDL_SetRenderDrawColor(app.renderer, 24, 24, 28, 255);
     SDL_RenderClear(app.renderer);
-
-    // Здесь рисуется основной интерфейс / игра (доступно app.timer.deltaTime)
-
-    RenderDebugOverlay(app);
     SDL_RenderPresent(app.renderer);
 }
 
 void ShutdownApp(App &app)
 {
+    ImGui_ImplSDLRenderer3_Shutdown(); // или ваш рендер-бэкенд
+    ImGui_ImplSDL3_Shutdown();
+    ImGui::DestroyContext(ImGui::GetCurrentContext());
+
     SDL_DestroyRenderer(app.renderer);
     SDL_DestroyWindow(app.window);
+
     SDL_Quit();
 }
 void BeginFrame(App &app)
 {
-    // 1. Очищаем фон окна SDL
     SDL_SetRenderDrawColor(app.renderer, 24, 24, 28, 255);
     SDL_RenderClear(app.renderer);
 
-    // 2. Открываем новый кадр ImGui
     ImGui_ImplSDLRenderer3_NewFrame();
     ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();
@@ -152,31 +123,9 @@ void BeginFrame(App &app)
 
 void EndFrame(App &app)
 {
-    // 3. Собираем и рисуем весь накопленный UI (окна Editor и т.д.)
     ImGui::Render();
     ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), app.renderer);
+    SetFps(app, 120);
 
-    // 4. Выводим дебаг-оверлей (FPS) и показываем кадр на мониторе
-    RenderDebugOverlay(app);
     SDL_RenderPresent(app.renderer);
-}
-
-void CapFrameRate(App &app, float targetFps)
-{
-    if (targetFps <= 0)
-        return;
-
-    // Считаем, сколько времени прошло с начала текущего кадра (в секундах)
-    Uint64 now = SDL_GetPerformanceCounter();
-    double elapsedSec =
-        static_cast<double>(now - app.timer.lastCounter) / static_cast<double>(app.timer.frequency);
-    double targetSec = 1.0 / static_cast<double>(targetFps);
-
-    // Если кадр отрисовался быстрее лимита — усыпляем поток ровно на остаток времени (в
-    // наносекундах)
-    if (elapsedSec < targetSec)
-    {
-        Uint64 sleepNs = static_cast<Uint64>((targetSec - elapsedSec) * 1'000'000'000.0);
-        SDL_DelayPrecise(sleepNs);
-    }
 }

@@ -1,5 +1,6 @@
 # yaml-language-server: $schema=https://json.schemastore.org/clangd.json
-
+Documentation:
+  CommentFormat: Doxygen
 CompileFlags:
   Add:
     - "--target=x86_64-w64-mingw32"

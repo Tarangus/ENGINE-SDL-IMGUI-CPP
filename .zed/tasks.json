@@ -1,7 +1,7 @@
 [
   {
     "label": "Build & Run",
-    "command": "cmake --build build; if ($LASTEXITCODE -eq 0) { Write-Host '[OK] Build succeeded!' -ForegroundColor Green; .\\build\\sdl_starter.exe; exit $LASTEXITCODE } else { Write-Host '[ERROR] Build failed!' -ForegroundColor Red; exit 1 }",
+    "command": "cmake --build build; if ($LASTEXITCODE -eq 0) { Write-Host '[OK]' -ForegroundColor Green; .\\build\\sdl_starter.exe; exit $LASTEXITCODE } else { Write-Host '[ERROR]' -ForegroundColor Red; exit 1 }",
     "use_new_terminal": false,
     "allow_concurrent_runs": false,
     "reveal": "always",

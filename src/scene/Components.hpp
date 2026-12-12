@@ -19,10 +19,10 @@ struct SpriteComponent
 {
     float width = 50.0f;
     float height = 50.0f;
-    float color[4] = {0.31f, 0.55f, 1.0f, 1.0f}; // R, G, B, A (0..1)
+    float color[4] = {0.31f, 0.55f, 1.0f, 1.0f};
 };
 
-// Компоненты, которые редактор ожидает у "нормальной" сущности
+// Компоненты редактора
 struct NameComponent
 {
     std::string name = "Entity";

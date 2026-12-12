@@ -1,26 +1,22 @@
+#include "editor/EditorSystem.hpp"
+#include "editor/EditorUI.hpp"
 #include <core/App.hpp>
-#include <editor/editor.hpp>
 #include <scene/Scene.hpp>
 
 int main(int argc, char *argv[])
 {
     App app;
-    if (!InitApp(app, "Entity Editor", 1280, 720))
+    if (!InitApp(app, "Engine: Entity Editor", 1280, 720))
         return 1;
-
-    Scene activeScene;
-    EditorEntityManager editor(activeScene);
-
     while (app.running)
     {
-        UpdateTimer(app);
+
         ProcessEvents(app);
-
-        activeScene.Update(app.timer.deltaTime);
-
         BeginFrame(app);
-        activeScene.Render(app.renderer);
-        CapFrameRate(app, 140.0f);
+        ImGui::Text("Application average %.3f ms/frame (%.1f FPS)",
+                    1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate);
+        DrawEditorUI(enttStorage, app);
+
         EndFrame(app);
     }
 
