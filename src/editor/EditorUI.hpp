@@ -5,7 +5,7 @@
 #include <imgui.h>
 
 /**@brief This func drawing all things of UI */
-void DrawEditorUI(entt::registry &storage, App app);
+void DrawEditorUI(entt::registry &storage, App &app);
 
 /**@brief This func drawing a single entt node */
 void DrawEntityNode(entt::entity e);
@@ -15,4 +15,4 @@ void DrawEntityNode(entt::entity e);
 void DrawHierarchyPanel(entt::registry &storage);
 
 /**@brief This func drawing header menu */
-void DrawMenuHeader(App app);
+void DrawMenuHeader(App &app);

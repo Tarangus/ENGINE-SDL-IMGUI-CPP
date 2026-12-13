@@ -1,5 +1,4 @@
 #include "scene/Components.hpp"
-#include "scene/Scene.hpp"
 #include <cstdint>
 #include <editor/EditorSystem.hpp>
 #include <string>
@@ -14,3 +13,5 @@ void CreateEntity(entt::registry &storage)
 }
 
 void DeleteEntity(entt::registry &storage, entt::entity &e) { storage.destroy(e); };
+
+void SelectEntity(entt::entity e) {}

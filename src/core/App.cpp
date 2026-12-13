@@ -1,4 +1,5 @@
-﻿#include "imgui.h"
+﻿#include "editor/EditorSystem.hpp"
+#include "imgui.h"
 #include "imgui_impl_sdl3.h"
 #include "imgui_impl_sdlrenderer3.h"
 #include <core/App.hpp>
@@ -38,11 +39,11 @@ void ProcessEvents(App &app)
 {
     Input &in = app.input;
 
-    in.leftClicked = false;
+    in.leftClicked  = false;
     in.rightClicked = false;
-    in.mouseDeltaX = 0.0f;
-    in.mouseDeltaY = 0.0f;
-    in.wheelY = 0.0f;
+    in.mouseDeltaX  = 0.0f;
+    in.mouseDeltaY  = 0.0f;
+    in.wheelY       = 0.0f;
     in.textInput.clear();
 
     SDL_Event event;
@@ -75,22 +76,13 @@ void ProcessEvents(App &app)
 
     SDL_MouseButtonFlags buttons = SDL_GetMouseState(&in.mouseX, &in.mouseY);
 
-    bool leftNow = (buttons & SDL_BUTTON_LMASK) != 0;
+    bool leftNow   = (buttons & SDL_BUTTON_LMASK) != 0;
     in.leftClicked = (leftNow && !in.leftDown);
-    in.leftDown = leftNow;
+    in.leftDown    = leftNow;
 
-    bool rightNow = (buttons & SDL_BUTTON_RMASK) != 0;
+    bool rightNow   = (buttons & SDL_BUTTON_RMASK) != 0;
     in.rightClicked = (rightNow && !in.rightDown);
-    in.rightDown = rightNow;
-}
-
-void RenderDebugOverlay(App &app)
-{
-    SDL_SetRenderScale(app.renderer, 2.0f, 2.0f);
-    SDL_SetRenderDrawColor(app.renderer, 100, 255, 140, 255);
-    SDL_RenderDebugTextFormat(app.renderer, 10.0f, 10.0f, "FPS: %.0f (%.2f ms)", app.timer.fps,
-                              app.timer.frameTimeMs);
-    SDL_SetRenderScale(app.renderer, 1.0f, 1.0f);
+    in.rightDown    = rightNow;
 }
 
 void RenderFrame(App &app)
@@ -102,9 +94,11 @@ void RenderFrame(App &app)
 
 void ShutdownApp(App &app)
 {
-    ImGui_ImplSDLRenderer3_Shutdown(); // или ваш рендер-бэкенд
+    app.registry.clear();
+
     ImGui_ImplSDL3_Shutdown();
-    ImGui::DestroyContext(ImGui::GetCurrentContext());
+    ImGui_ImplSDLRenderer3_Shutdown();
+    ImGui::DestroyContext();
 
     SDL_DestroyRenderer(app.renderer);
     SDL_DestroyWindow(app.window);
@@ -125,7 +119,11 @@ void EndFrame(App &app)
 {
     ImGui::Render();
     ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), app.renderer);
-    SetFps(app, 120);
 
     SDL_RenderPresent(app.renderer);
+}
+void DrawFps(App &app)
+{
+    ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate,
+                ImGui::GetIO().Framerate);
 }

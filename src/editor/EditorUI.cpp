@@ -1,37 +1,16 @@
-#include "editor/EditorSystem.hpp"
-#include "imgui.h"
-#include "scene/Components.hpp"
 #include <editor/EditorUI.hpp>
+#include <scene/Components.hpp>
+#include <utils/Colors.hpp>
 
-void DrawHierarchyPanel(entt::registry &storage)
-{
-    ImGui::Begin("Entt Hirearchy Panel");
-
-    if (ImGui::Button("Create new thing"))
-    {
-        CreateEntity(enttStorage);
-    }
-    ImGui::Separator();
-
-    for (auto e : enttStorage.view<NameComponent>())
-    {
-        if (enttStorage.all_of<ParentComponent>(e))
-            continue;
-        DrawEntityNode(e);
-    }
-
-    ImGui::End();
-}
-
-void DrawEntityNode(entt::entity e)
+void DrawEntityNode(entt::registry &storage, entt::entity e)
 {
     ImGui::Begin("ENTT");
-    if (auto *name = enttStorage.try_get<NameComponent>(e))
+    if (auto *name = storage.try_get<NameComponent>(e))
     {
         char buf[128];
         strncpy(buf, name->name.c_str(), sizeof(buf) - 1);
         buf[sizeof(buf) - 1] = 0;
-        if (ImGui::InputText("#", buf, sizeof(buf)))
+        if (ImGui::InputText(name->name.c_str(), buf, sizeof(buf)))
         {
             name->name = buf;
         }
@@ -45,7 +24,22 @@ void DrawEntityNode(entt::entity e)
     ImGui::End();
 }
 
-void DrawMenuHeader(App app)
+void DrawHierarchyPanel(entt::registry &storage)
+{
+    ImGui::Begin("Entt Hirearchy Panel");
+    ImGui::Separator();
+
+    for (auto e : storage.view<NameComponent>())
+    {
+        if (storage.all_of<ParentComponent>(e))
+            continue;
+        DrawEntityNode(storage, e);
+    }
+
+    ImGui::End();
+}
+
+void DrawMenuHeader(App &app)
 {
     ImGuiID popup_id = ImGui::GetID("Exit");
 
@@ -73,8 +67,6 @@ void DrawMenuHeader(App app)
         ImGui::EndMainMenuBar();
     }
 
-    // Открываем модальное окно в том же стеке ID, что и OpenPopup
-    // (оба на верхнем уровне функции DrawMenuHeader)
     if (ImGui::BeginPopupModal("Exit", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
     {
         ImGui::Text("Close app without saving?");
@@ -82,8 +74,7 @@ void DrawMenuHeader(App app)
 
         if (ImGui::Selectable("Exit without saving"))
         {
-            ImGui::CloseCurrentPopup();
-            ShutdownApp(app);
+            app.running = false;
         }
 
         if (ImGui::Selectable("Save and Exit"))
@@ -100,9 +91,9 @@ void DrawMenuHeader(App app)
     }
 }
 
-void SetFps(App app, int target)
+void FpsLimitter(App &app, int target)
 {
-    const int TARGET_FPS = target;
+    const int TARGET_FPS  = target;
     const int FRAME_DELAY = 1000 / TARGET_FPS;
 
     Uint32 frameStart = SDL_GetTicks();
@@ -114,7 +105,7 @@ void SetFps(App app, int target)
     }
 }
 
-void DrawEditorUI(entt::registry &storage, App app)
+void DrawEditorUI(entt::registry &storage, App &app)
 {
     DrawHierarchyPanel(storage);
     DrawMenuHeader(app);

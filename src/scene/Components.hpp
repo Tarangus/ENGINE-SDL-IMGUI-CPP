@@ -1,11 +1,12 @@
 ﻿#pragma once
+#include "editor/EditorSystem.hpp"
 #include <SDL3/SDL.h>
-#include <scene/Scene.hpp>
 #include <string>
+#include <vector>
 
 struct TagComponent
 {
-    std::string name = "New Entity";
+    std::string name = "#";
 };
 
 struct TransformComponent
@@ -17,9 +18,9 @@ struct TransformComponent
 
 struct SpriteComponent
 {
-    float width = 50.0f;
-    float height = 50.0f;
-    float color[4] = {0.31f, 0.55f, 1.0f, 1.0f};
+    float width    = 0.0f;
+    float height   = 0.0f;
+    float color[4] = {};
 };
 
 // Компоненты редактора

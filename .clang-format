@@ -5,3 +5,7 @@ ColumnLimit: 100
 BinPackParameters: false
 AllowAllParametersOfDeclarationOnNextLine: false
 AlignAfterOpenBracket: Align # Или BlockIndent, чтобы переносить на новую строку как в варианте 2
+AlignConsecutiveAssignments:
+  Enabled: true
+  AcrossEmptyLines: false  # Если между объявлениями есть пустые строки и вы не хотите, чтобы они разрывали выравнивание, установите true
+  AcrossComments: true    # Аналогично для комментариев

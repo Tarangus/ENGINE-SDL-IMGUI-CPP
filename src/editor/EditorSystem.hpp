@@ -2,7 +2,7 @@
 
 #include <entt.hpp>
 
-static entt::registry enttStorage; // Global entt storage for entt editor and engine
-
 void CreateEntity(entt::registry &storage);
 void DeleteEntity(entt::registry &storage, entt::entity &e);
+void SelectEntity(entt::entity e);
+void ClearStorage(entt::registry &Storage);
